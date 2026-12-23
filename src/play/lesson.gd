@@ -52,6 +52,7 @@ static func as_hint(panel: int, index: int, state: PlayState) -> Hint:
 	if index < 0 or index >= STEPS[panel].size():
 		return null
 	var h := Hint.new()
+	h.text_key = text_key(panel, index)
 	for cell in cells(panel, index, state.patch):
 		if state.shown(cell) != mark(panel, index):
 			h.cells.append(cell)

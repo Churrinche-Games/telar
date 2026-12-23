@@ -125,19 +125,13 @@ func is_hint_card_shown() -> bool:
 	return _card.visible
 
 
-## The first press explains, the second does it. In the lesson the text already explains the step, so
-## one press does it.
+## Explains the next step, and never plays it: the player does. Pressing again puts it away.
 func press_hint() -> void:
-	if _view.locked:
+	if _view.locked or close_hint():
 		return
-	var ready := _hint if _hint else _lesson_hint()
-	if ready:
-		_state.apply(ready)
-		sounded.emit(&"weave")
-		_moved()
-		_view.flash(ready.cells)
-		return
-	_hint = _state.hint()
+	_hint = _lesson_hint()
+	if _hint == null:
+		_hint = _state.hint()
 	sounded.emit(&"hint")
 	_refresh()
 
@@ -214,7 +208,9 @@ func _changed(cell: int) -> void:
 
 
 func _moved() -> void:
-	_hint = null
+	# A hint stays until it's done.
+	if _hint and _state.left_of(_hint).is_empty():
+		_hint = null
 	var lines := _state.done_lines()
 	var done := _state.is_solved()
 	if lines > _lines and not done:
@@ -236,17 +232,20 @@ func _lesson_hint() -> Hint:
 func _refresh() -> void:
 	_undo.disabled = not _state.can_undo()
 	_hint_button.queue_redraw()
-	_hint_button.text = tr("HINT_APPLY" if _hint or _lesson_hint() else "HINT")
 	_card.visible = _hint != null
 	_text.text = ""
-	_view.preview = _hint.marks if _hint else PackedByteArray()
+	_view.preview = PackedByteArray()
 	_view.lit_line = Vector2i(_hint.axis, _hint.index) if _hint else Vector2i(-1, -1)
 	_view.lit = PackedInt32Array()
 	if _hint:
 		_text.text = tr(_hint.text_key)
 		if "%d" in _text.text:
 			_text.text = _text.text % _hint.number
-		_view.lit = _hint.cells
+		var lit := PackedInt32Array()
+		for i in _state.left_of(_hint):
+			lit.append(_hint.cells[i])
+			_view.preview.append(_hint.marks[i])
+		_view.lit = lit
 	elif _weaving == 0 and not _view.locked:
 		var step := Lesson.step(_weaving, _panel, _state)
 		_text.text = tr(Lesson.text_key(_panel, step))

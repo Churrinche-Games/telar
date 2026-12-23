@@ -99,11 +99,6 @@ static func ghost(on: CanvasItem, box: Rect2, mark: int) -> void:
 		cross(on, box, true)
 
 
-## Light over a cell that a hint has just done.
-static func shine(on: CanvasItem, box: Rect2, much: float) -> void:
-	on.draw_rect(box, Color(1.0, 0.85, 0.45, 0.75 * much))
-
-
 static func cursor(on: CanvasItem, box: Rect2) -> void:
 	on.draw_rect(box.grow(1), INK, false, 6.0)
 

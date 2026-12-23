@@ -58,7 +58,7 @@ In short: the numbers beside a row say how many cells in a row are woven. "3 1" 
 ## Logic and hints
 
 - Every panel can be solved by looking at one row or column at a time. That also guarantees a single solution.
-- **Hint:** lights the easiest line that gives something new, with a reason ("En esta fila el 7 siempre pasa por estas celdas"). Tapping again fills it. If something is wrong, the hint points there first. Unlimited.
+- **Hint:** frames the easiest line that gives something new, shows its cells and says why ("En esta fila el 7 siempre pasa por estas celdas"). It never fills them: the player does (Juan, 2026-12-23: a button that also played let you spam it to the end). It stays until it's done. If something is wrong, the hint points there first. Unlimited.
 - Grade: how many passes over the lines the solver needs, and how few cells each pass gives.
 
 ## The weavings *(my call)*

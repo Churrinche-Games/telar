@@ -14,7 +14,6 @@ NEXT_WEAVING,Siguiente tejido,Next weaving
 BACK_TO_LOOM,Volver al telar,Back to the loom
 UNDO,Deshacer,Undo
 HINT,Pista,Hint
-HINT_APPLY,Hacelo,Do it
 RESTART,Reiniciar,Restart
 RESTART_TITLE,¿Empezar este paño de nuevo?,Start this panel over?
 RESTART_TEXT,Se borran todas sus marcas.,All its marks will be cleared.
@@ -54,7 +53,7 @@ HELP_3,"Un toque teje la celda, otro la tacha (para las que seguro no van) y otr
 HELP_4,Un número se aclara cuando su grupo ya está en su lugar. Si se pone rojo y subrayado es que algo de esa línea no puede ser.,"A number fades when its group is in place. If it turns red and underlined, something in that line can't be right."
 HELP_5,"Siempre se puede resolver pensando, sin adivinar. Las pistas son gratis y explican el porqué.","Every panel can be solved by thinking, never by guessing. Hints are free and explain why."
 HELP_KEYS,"Teclado: flechas para moverte, espacio para tejer, X para tachar, U para deshacer, H para una pista.","Keyboard: arrows to move, space to weave, X to cross out, U to undo, H for a hint."
-HINT_WRONG,Estas marcas no van. Sacalas y seguí desde ahí.,These marks are wrong. Clear them and go on from there.
+HINT_WRONG,Estas marcas no van. Cambialas y seguí desde ahí.,These marks are wrong. Change them and go on from there.
 HINT_FITS,"En esta fila los números entran justo, contando los huecos: hay una sola manera.","In this row the numbers fit exactly, counting the gaps: there is only one way."
 HINT_FITS_COLUMN,"En esta columna los números entran justo, contando los huecos: hay una sola manera.","In this column the numbers fit exactly, counting the gaps: there is only one way."
 HINT_OVERLAP,"En esta fila, empiece donde empiece, el %d siempre pasa por estas celdas.","In this row, wherever it starts, the %d always covers these cells."

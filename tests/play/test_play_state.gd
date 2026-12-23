@@ -10,6 +10,11 @@ func before_each() -> void:
 	_s = PlayState.start(Patch.make(PackedStringArray(ROWS)))
 
 
+func _do(state: PlayState, h: Hint) -> void:
+	for i in h.cells.size():
+		state.marks[h.cells[i]] = h.marks[i]
+
+
 func _tap(cell: int) -> void:
 	_s.begin(cell)
 	_s.end()
@@ -126,7 +131,7 @@ func test_hints_start_with_the_easiest_line_and_solve_every_weaving() -> void:
 				var h := s.hint()
 				assert_not_null(h)
 				assert_gt(h.cells.size(), 0)
-				s.apply(h)
+				_do(s, h)
 				for cell in h.cells.size():
 					var right := s.patch.is_woven(h.cells[cell])
 					if right != (h.marks[cell] == PlayState.WOVEN):
@@ -140,7 +145,7 @@ func test_a_hint_points_at_wrong_marks_first() -> void:
 	var h := _s.hint()
 	assert_eq(h.text_key, "HINT_WRONG")
 	assert_eq(Array(h.cells), [2])
-	_s.apply(h)
+	_do(_s, h)
 	assert_eq(_s.marks[2], PlayState.NONE)
 	assert_eq(_s.marks[0], PlayState.WOVEN)
 

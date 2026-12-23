@@ -84,20 +84,16 @@ func test_restart_asks_first() -> void:
 	assert_eq(GameStore.new(path).progress(0, 0), "")
 
 
-func test_a_hint_explains_then_does_it_and_back_puts_it_away() -> void:
+func test_back_puts_a_hint_away_before_leaving() -> void:
 	_finish_weavings(1)
 	var app := _app()
 	app.open_panel(1, 0)
 	var page := app.play_page()
 	page.press_hint()
 	assert_ne(page.text(), "")
-	assert_true(page.state().is_untouched())
 	app._on_back()
 	assert_eq(app.play_page(), page)
 	assert_eq(page.text(), "")
-	page.press_hint()
-	page.press_hint()
-	assert_false(page.state().is_untouched())
 
 
 func test_the_keyboard_plays_too() -> void:
@@ -151,16 +147,20 @@ func test_every_sound_asked_for_has_a_name() -> void:
 		assert_has(App.EFFECTS, effect)
 
 
-func test_in_the_lesson_one_press_does_the_step_on_screen() -> void:
-	var page := _app().play_page()
-	assert_not_null(_button(page, "Do it"), "the text already explains it")
-	for step in Lesson.STEPS[0].size():
-		assert_eq(Lesson.step(0, 0, page.state()), step)
-		page.press_hint()
-	assert_true(page.state().is_solved(), "its four steps finish the first panel")
+func test_pressing_hint_again_and_again_never_plays() -> void:
+	var app := _app()
+	for i in 10:
+		app.play_page().press_hint()
+		assert_true(app.play_page().state().is_untouched())
+	_finish_weavings(1)
+	app = _app()
+	app.open_panel(1, 0)
+	for i in 10:
+		app.play_page().press_hint()
+		assert_true(app.play_page().state().is_untouched())
 
 
-func test_an_open_hint_stands_out_and_shows_what_it_would_do() -> void:
+func test_a_hint_stays_until_the_player_has_done_it() -> void:
 	_finish_weavings(1)
 	var app := _app()
 	app.open_panel(1, 0)
@@ -168,12 +168,37 @@ func test_an_open_hint_stands_out_and_shows_what_it_would_do() -> void:
 	assert_false(page.is_hint_card_shown())
 	page.press_hint()
 	assert_true(page.is_hint_card_shown())
-	assert_not_null(_button(page, "Do it"))
-	assert_eq(page.board().preview, page.shown_hint().marks)
-	assert_eq(page.board().lit_line, Vector2i(page.shown_hint().axis, page.shown_hint().index))
-	var cells := page.shown_hint().cells
-	page.press_hint()
+	var hint := page.shown_hint()
+	assert_eq(page.board().lit_line, Vector2i(hint.axis, hint.index))
+	var cells := hint.cells.duplicate()
+	for i in cells.size():
+		assert_eq(page.board().lit.size(), page.board().preview.size())
+		assert_has(page.board().lit, cells[i])
+		page.tap(cells[i], hint.marks[i])
+		assert_does_not_have(page.board().lit, cells[i], "done")
 	assert_false(page.is_hint_card_shown())
-	assert_eq(page.board().flashing, cells, "what it did shines for a moment")
-	page.board().advance(BoardView.FLASH_TIME + 0.1)
-	assert_true(page.board().flashing.is_empty())
+
+
+func test_a_hint_about_wrong_marks_goes_once_they_are_changed() -> void:
+	_finish_weavings(1)
+	var app := _app()
+	app.open_panel(1, 0)
+	var page := app.play_page()
+	page.tap(3)
+	page.press_hint()
+	assert_eq(Array(page.board().lit), [3])
+	page.tap(3, PlayState.OUT)
+	assert_false(page.is_hint_card_shown(), "crossed out is right too")
+
+
+func test_in_the_lesson_a_hint_shows_the_step_on_screen() -> void:
+	var page := _app().play_page()
+	var lesson := page.text()
+	page.press_hint()
+	assert_true(page.is_hint_card_shown())
+	assert_eq(page.text(), lesson)
+	assert_eq(page.board().preview.size(), 5)
+	for cell in 5:
+		page.tap(cell)
+	assert_false(page.is_hint_card_shown())
+	assert_string_contains(page.text(), "Columns have numbers too")

@@ -198,10 +198,17 @@ func hint() -> Hint:
 	return best
 
 
-func apply(h: Hint) -> void:
-	_remember()
+## What the player still has to do of a hint, as places in its lists.
+func left_of(h: Hint) -> PackedInt32Array:
+	var out := PackedInt32Array()
 	for i in h.cells.size():
-		marks[h.cells[i]] = h.marks[i]
+		var cell := h.cells[i]
+		var done := shown(cell) == h.marks[i]
+		if h.marks[i] == NONE:
+			done = marks[cell] == NONE or (marks[cell] == WOVEN) == patch.is_woven(cell)
+		if not done:
+			out.append(i)
+	return out
 
 
 func _line_hint(axis: int, index: int) -> Hint:
