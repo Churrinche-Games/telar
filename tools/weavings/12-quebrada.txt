@@ -1,0 +1,36 @@
+panels 3x3 of 10
+. #f2e4c9
+a #a3321f
+b #d08a1d
+c #3f6b38
+
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaa..aaaa..aaaa..aaaa..aaaa..a
+a....aa....aa....aa....aa....a
+......bb......................
+.....bbbb............a........
+....bbbbbb....a.....aaa.......
+....bbbbbb...aaa...aaaaa......
+.....bbbb...aaaaa.aaaaaaa....a
+......bb...aaaaaaaaaaaaaaa..aa
+....aa....aaaaaaaaaaaaaaaaaaaa
+..aaaaaa.....aaaaaaaa.....aaaa
+..aaaaa..aaaa..aaaaa.aaaaa..aa
+aa.....aaaaaaaa.....aaaaaaaa..
+aaabbbbaaaaaaaabbbbbaaaaaccabb
+abbbbbbbbaaaaabbbbbbbbaaacc.bb
+bbbaaaabbbbbbbbaaaaabbbbbcc.cc
+baaaaaaaabbbbbaaaaaaaabbbcc.cc
+...a..................cc.cc.cc
+.aaa..........a.......cc.ccccc
+..aa........aaa.......ccccc...
+..aa....aa...aa.......ccccc...
+..aaaaaaaa...aa....aa....cc...
+..abbbbba....aaaaaaaa....cc...
+..aaaaaaa....abbbbba.....cc...
+..a.ababab...aaaaaaa..bbbcc...
+bbababababbbba.a.ababbbbb...bb
+bbbbbbbbbbbbbababababbbbbbbbbb
+aaa..aaaaa.aaaaa...aaaaaa.aaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

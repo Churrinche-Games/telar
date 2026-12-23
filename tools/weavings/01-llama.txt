@@ -1,0 +1,16 @@
+panels 2x2 of 5
+. #f2e4c9
+a #3b2a20
+b #a3321f
+c #d08a1d
+
+bbbbbbbbbb
+..a....cc.
+aaa....cc.
+.aa.......
+.aa.....aa
+.aaaaaaaa.
+.abbbbbaa.
+.aaaaaaa..
+.a.a..a.a.
+bbbbbbbbbb

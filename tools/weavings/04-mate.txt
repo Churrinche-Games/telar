@@ -1,0 +1,30 @@
+panels 2x3 of 8
+. #f2e4c9
+a #3f6b38
+b #d08a1d
+c #a3321f
+
+cccccccccccccccc
+.cc.cc.cc.cc.cc.
+...a........bbb.
+..a..a.....bb...
+..a.a......bb...
+...aa.a...bb....
+..a..aa...bb....
+..a.a....bb.....
+..aaaa.a.bb.aa..
+.aaaaaaaabbaaaa.
+.bbbbbbbbbbbbbb.
+.bbbbbbbbbbbbbb.
+..cccccccccccc..
+.cccc.cccccccc..
+.ccc...cc..cccc.
+ccc..c..c...cccc
+cc..ccc....ccccc
+ccc..c..c...cccc
+cccc...ccc..cccc
+.cccc.ccccccccc.
+.cccccccccccccc.
+..cccccccccccc..
+....cccccccc....
+aaaaaaaaaaaaaaaa

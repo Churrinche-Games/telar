@@ -19,6 +19,9 @@ A small, free, open-source, Argentine-themed game by Churrinche Games, made with
 
 ```sh
 tools/check.sh   # everything: import, GUT tests, shell tests, lint, format. Must pass before work is done.
+tools/gut.sh tests/play   # only some GUT tests (files or folders), four files at a time
+$GODOT --headless --path . -s tools/weavings/build_weavings.gd   # pictures to src/weavings/weavings.json; says which panels need guessing
+$GODOT --path . -s tools/shots/screenshots.gd -- <out> es [WxH]   # every screen as PNG (opens a window)
 tools/export.sh web|aab|aab-release   # builds into build/; releases go through the kit's publish tool (release-game skill)
 ```
 
@@ -34,8 +37,15 @@ GUT exits 0 when a test script fails to parse, so use `tools/check.sh`, not bare
 ## Architecture
 
 ```
-project.godot          portrait 720x1280, mobile renderer; main scene src/main/main.tscn
-src/<feature>/         game code and scenes, one folder per feature
+project.godot          portrait 720x1280, mobile renderer; main scene src/screen/app.tscn
+src/engine/            pure logic: line.gd (a row or column as bits: placements, what always holds), patch.gd (a panel)
+src/weavings/          weavings.json (generated, committed), weaving.gd, weavings.gd. Ids and panel numbers are in saves: never change them
+src/play/              play_state.gd (marks, strokes, undo, hints), lesson.gd (the first weaving's steps), game_store.gd (saves)
+src/board/             board_view.gd (a panel and the finger), cloth_view.gd (a weaving on its loom, unrolling), drawings.gd (EVERY drawing)
+src/screen/            app.gd (the only one that writes the store: pages, sheets, Back) and its pages
+src/i18n/strings.csv   the game's text, es and en; KIT_* strings come from the kit
+tools/weavings/        the twelve pictures as text, and their builder
+tools/shots/           screenshots.gd
 tests/                 GUT tests mirroring src/
 addons/churrinche_kit/ the kit (vendored, see Repo)
 addons/gut/            GUT (vendored with the kit)
@@ -49,6 +59,8 @@ docs/superpowers/      specs/ and plans/
 - **TDD is the rule:** write a failing test first, watch it fail, then write the minimal code to pass.
 - Feature folders in `src/`; tests in `tests/` mirroring them. Pure logic in plain `RefCounted` scripts, out of nodes and scenes.
 - Static typing in GDScript everywhere.
+- **Plain shapes and no sound yet.** Pages emit `sounded(name)`; `App.EFFECTS` lists the names.
+- The screens come from Acequias (`~/src/acequias`), copied and adapted; a fix there may be needed here too.
 - Art is made with the kit's art engine (the `game-art` skill): real subjects traced from CC0 or public domain photos, then engraved (portfolio design, Art direction; reference `~/src/game-kit/tools/art/traced-study.html`).
 - Sound is performed from real recordings by Payada Sound Engine, never synthesized: follow `~/src/payada-sound-engine/docs/guide.md`. Recipes live in `sound/`, finished files in `src/sound/`; never edit a finished file.
 - Pin new dependencies to existing major versions; don't add a dependency when a few lines will do.
