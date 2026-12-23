@@ -49,7 +49,7 @@ In short: the numbers beside a row say how many cells in a row are woven. "3 1" 
 
 - Each row and column has numbers: the lengths of its groups of filled cells, in order, with at least one empty cell between groups.
 - A cell is **unknown**, **woven** or **ruled out** (a small cross).
-- A switch under the board picks what a touch does: weave or rule out. Tapping sets the cell, or clears it if it already has that mark. **Dragging** paints along one row or column and never changes cells that hold the other mark.
+- One tap weaves a cell, a second one rules it out and a third empties it. **Dragging** goes on along one row or column with whatever the first cell has, and never changes cells that hold the other mark. (There was a Weave / Rule out switch; it confused Juan in the first playtest, 2026-12-23, so it went.)
 - A clue dims when the player's own marks place its group for certain; it never looks at the solution. A full, correct row or column gets its crosses filled in automatically.
 - If a row or column can no longer match its clues, its clues turn red with a mark. Nothing is lost.
 - **Solved** when the woven cells match every clue; crosses don't matter.
@@ -92,7 +92,7 @@ Portrait 720×1280.
  │  colour, the rest as bare   │              5 ■ ■ ■ ■ ■
  │  threads. Tap one to play   │            1 1 · ■ × ■ ·
  └─────────────────────────────┘                    …
-  [finished weavings, rolled up]         [ ■ Tejer | × Descartar ]
+  [finished weavings, rolled up]
  [ Seguir ]                              [↶ Deshacer] [Pista] [⟲ Reiniciar]
 ```
 

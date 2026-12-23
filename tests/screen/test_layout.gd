@@ -54,6 +54,17 @@ func test_a_real_drag_weaves_a_row_in_one_undo() -> void:
 	assert_true(app.play_page().state().is_untouched())
 
 
+func test_real_taps_weave_then_cross_out_then_empty() -> void:
+	var app := _app()
+	await wait_process_frames(2)
+	var view := app.play_page().board()
+	var at := view.get_global_transform() * view.cell_rect(6).get_center()
+	for mark in [PlayState.WOVEN, PlayState.OUT, PlayState.NONE]:
+		_mouse(app, at, true)
+		_mouse(app, at, false)
+		assert_eq(app.play_page().state().marks[6], mark)
+
+
 func test_a_real_tap_on_the_loom_opens_that_panel() -> void:
 	_finish_weavings(1)
 	var app := _app()

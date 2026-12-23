@@ -1,7 +1,6 @@
 class_name PlayPage
 extends Page
-## A panel being played: the board, a line of text (the lesson or the hint), the two tools and the
-## rest of the buttons.
+## A panel being played: the board, a line of text (the lesson or the hint) and the buttons.
 
 ## After every change.
 signal changed
@@ -13,20 +12,20 @@ signal restart_pressed
 
 const TEXT_H := 168.0
 ## Everything but the board, gaps included.
-const CHROME := HEADER_H + TEXT_H + BUTTON_H * 2 + GAP * 6
+const CHROME := HEADER_H + TEXT_H + BUTTON_H + GAP * 5
 
 var _state: PlayState
 var _weaving: int
 var _panel: int
 var _view: BoardView
 var _text: Label
-var _tool := PlayState.WOVEN
-var _tools: Array[Button] = []
 var _undo: Button
 var _hint_button: Button
 var _hint: Hint
 var _card: Panel
 var _lines := 0
+## The cell the finger landed on.
+var _touched := -1
 
 
 func setup(state: PlayState, weaving: int, panel: int, title: String) -> void:
@@ -65,18 +64,6 @@ func setup(state: PlayState, weaving: int, panel: int, title: String) -> void:
 	_text.offset_right = -20
 	text_box.add_child(_text)
 	_add_spacer()
-	var both := ButtonGroup.new()
-	var row := _add_row(BUTTON_H)
-	for mark: int in [PlayState.WOVEN, PlayState.OUT]:
-		var name := "TOOL_WEAVE" if mark == PlayState.WOVEN else "TOOL_OUT"
-		var b := _new_button(tr(name), pick_tool.bind(mark))
-		b.toggle_mode = true
-		b.button_group = both
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		Drawings.prepare(b)
-		b.draw.connect(_draw_tool.bind(b, mark))
-		row.add_child(b)
-		_tools.append(b)
 	var tools := _add_row(BUTTON_H)
 	_undo = _new_button(tr("UNDO"), undo)
 	_hint_button = _new_button(tr("HINT"), press_hint)
@@ -91,7 +78,6 @@ func setup(state: PlayState, weaving: int, panel: int, title: String) -> void:
 	)
 	_view.locked = state.is_solved()
 	_lines = state.done_lines()
-	pick_tool(PlayState.WOVEN)
 	_refresh()
 
 
@@ -107,26 +93,16 @@ func board() -> BoardView:
 	return _view
 
 
-func tool() -> int:
-	return _tool
-
-
 func text() -> String:
 	return _text.text
 
 
-func pick_tool(mark: int) -> void:
-	_tool = mark
-	for i in 2:
-		_tools[i].set_pressed_no_signal(i == mark - 1)
-
-
-## A whole tap, as the keyboard and the tests make it.
-func tap(cell: int, mark := _tool) -> void:
+## Sets or clears a mark without a finger.
+func tap(cell: int, mark := PlayState.WOVEN) -> void:
 	if _view.locked:
 		return
-	_begin(cell, mark)
-	_on_released()
+	_state.put(cell, mark)
+	_changed(cell)
 
 
 func undo() -> void:
@@ -215,27 +191,26 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _on_pressed(cell: int) -> void:
-	_begin(cell, _tool)
-
-
-func _begin(cell: int, mark: int) -> void:
-	if not _state.begin(cell, mark):
-		return
-	if _state.marks[cell] == PlayState.NONE:
-		sounded.emit(&"erase")
-	else:
-		sounded.emit(&"weave" if mark == PlayState.WOVEN else &"rule_out")
-	_moved()
+	_touched = cell
+	if _state.begin(cell):
+		_changed(cell)
 
 
 func _on_dragged(cell: int) -> void:
 	if _state.extend(cell) > 0:
-		sounded.emit(&"weave_soft" if _tool == PlayState.WOVEN else &"rule_out")
+		var woven := _state.marks[_touched] == PlayState.WOVEN
+		sounded.emit(&"weave_soft" if woven else &"rule_out")
 		_moved()
 
 
 func _on_released() -> void:
-	_state.end()
+	if _state.end():
+		_changed(_touched)
+
+
+func _changed(cell: int) -> void:
+	sounded.emit([&"erase", &"weave", &"rule_out"][_state.marks[cell]])
+	_moved()
 
 
 func _moved() -> void:
@@ -249,7 +224,6 @@ func _moved() -> void:
 	_refresh()
 	changed.emit()
 	if done:
-		_state.end()
 		solved.emit()
 
 
@@ -278,14 +252,3 @@ func _refresh() -> void:
 		_text.text = tr(Lesson.text_key(_panel, step))
 		_view.lit = Lesson.cells(_panel, step, _state.patch)
 	_view.refresh()
-
-
-func _draw_tool(b: Button, mark: int) -> void:
-	var box := Rect2(24, b.size.y / 2.0 - 22, 44, 44)
-	if mark == PlayState.WOVEN:
-		Drawings.woven(b, box, Drawings.INK)
-	else:
-		Drawings.bare(b, box)
-		Drawings.cross(b, box, true)
-	if b.button_pressed:
-		b.draw_rect(Rect2(Vector2.ZERO, b.size).grow(-3), Drawings.ACCENT, false, 6.0)

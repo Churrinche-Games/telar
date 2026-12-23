@@ -12,8 +12,6 @@ KEEP_WEAVING,Seguir tejiendo,Keep weaving
 SEE_CLOTH,Ver el tejido entero,See the whole cloth
 NEXT_WEAVING,Siguiente tejido,Next weaving
 BACK_TO_LOOM,Volver al telar,Back to the loom
-TOOL_WEAVE,Tejer,Weave
-TOOL_OUT,Descartar,Rule out
 UNDO,Deshacer,Undo
 HINT,Pista,Hint
 HINT_APPLY,Hacelo,Do it
@@ -48,14 +46,14 @@ LESSON_2_END,"Mirá las filas y las columnas: cada una ayuda a la otra. Si te tr
 LESSON_3_1,"Esta fila dice 4 y tiene cinco lugares. Empiece donde empiece, estas tres del medio van siempre.","This row says 4 and has five places. Wherever it starts, these three in the middle are always woven."
 LESSON_3_END,Ahora usá las columnas para saber cuál es la cuarta.,Now use the columns to find the fourth one.
 LESSON_4_1,Esta columna la podés tejer entera.,You can weave this whole column.
-LESSON_4_2,"Este 3 pasa por la columna que tejiste, así que no llega hasta la última celda. Elegí Descartar y tachala.","This 3 goes through the column you wove, so it can't reach the last cell. Choose Rule out and cross it out."
+LESSON_4_2,"Este 3 pasa por la columna que tejiste, así que no llega hasta la última celda. Tocala dos veces para tacharla.","This 3 goes through the column you wove, so it can't reach the last cell. Tap it twice to cross it out."
 LESSON_4_END,Ya sabés todo. Terminá este paño y vas a ver el tejido entero.,That is all there is to know. Finish this panel to see the whole cloth.
 HELP_1,"Cada paño es un dibujo escondido. Los números dicen cuántas celdas seguidas van tejidas en esa fila o columna, en orden.","Each panel hides a picture. The numbers say how many cells in a row are woven in that row or column, in order."
 HELP_2,"«3 1» quiere decir tres seguidas, al menos un hueco y después una sola. «0» quiere decir ninguna.","“3 1” means three together, at least one gap, then one alone. “0” means none."
-HELP_3,"Con Tejer marcás las celdas que van. Con Descartar tachás las que seguro no van. Podés arrastrar el dedo por una fila o columna.","Use Weave for the cells that are woven, and Rule out to cross out the ones that surely aren't. You can drag along a row or column."
+HELP_3,"Un toque teje la celda, otro la tacha (para las que seguro no van) y otro la vacía. Si arrastrás el dedo, seguís con lo mismo que tiene la primera celda.","One tap weaves a cell, another crosses it out (for the ones that surely aren't woven) and another empties it. Drag your finger to go on with whatever the first cell has."
 HELP_4,Un número se aclara cuando su grupo ya está en su lugar. Si se pone rojo y subrayado es que algo de esa línea no puede ser.,"A number fades when its group is in place. If it turns red and underlined, something in that line can't be right."
 HELP_5,"Siempre se puede resolver pensando, sin adivinar. Las pistas son gratis y explican el porqué.","Every panel can be solved by thinking, never by guessing. Hints are free and explain why."
-HELP_KEYS,"Teclado: flechas para moverte, espacio para tejer, X para descartar, U para deshacer, H para una pista.","Keyboard: arrows to move, space to weave, X to rule out, U to undo, H for a hint."
+HELP_KEYS,"Teclado: flechas para moverte, espacio para tejer, X para tachar, U para deshacer, H para una pista.","Keyboard: arrows to move, space to weave, X to cross out, U to undo, H for a hint."
 HINT_WRONG,Estas marcas no van. Sacalas y seguí desde ahí.,These marks are wrong. Clear them and go on from there.
 HINT_FITS,"En esta fila los números entran justo, contando los huecos: hay una sola manera.","In this row the numbers fit exactly, counting the gaps: there is only one way."
 HINT_FITS_COLUMN,"En esta columna los números entran justo, contando los huecos: hay una sola manera.","In this column the numbers fit exactly, counting the gaps: there is only one way."

@@ -11,7 +11,7 @@ var patch: Patch
 var marks := PackedByteArray()
 
 var _history: Array[PackedByteArray] = []
-## The stroke under the finger: {"mark", "erase", "first", "last", "axis"}; empty without one.
+## The stroke under the finger: {"mark", "first", "last", "axis", "saved", "moved"}; empty without one.
 var _stroke := {}
 
 
@@ -25,15 +25,16 @@ static func start(p: Patch) -> PlayState:
 # --- marks ----------------------------------------------------------------------------------------
 
 
-## A touch on a cell with one of the two tools: sets it, or clears it if it already has that mark.
-## False if nothing changed.
-func begin(cell: int, mark: int) -> bool:
-	_stroke = {"mark": mark, "erase": marks[cell] == mark, "first": cell, "last": cell, "axis": -1}
-	if mark == OUT and marks[cell] == NONE and shown(cell) == OUT:
-		return false
-	_remember()
-	marks[cell] = NONE if _stroke.erase else mark
-	return true
+## A finger on a cell. An empty one is woven at once. Any other waits: if the finger moves on, the
+## stroke goes on with that mark; if it lifts, it was a tap (see end). True if something changed.
+func begin(cell: int) -> bool:
+	var fresh := marks[cell] == NONE
+	_stroke = {"first": cell, "last": cell, "axis": -1, "saved": fresh, "moved": fresh}
+	if fresh:
+		_remember()
+		marks[cell] = WOVEN
+	_stroke.mark = marks[cell]
+	return fresh
 
 
 ## The finger went on to this cell. The stroke keeps to one row or column and never touches cells
@@ -54,29 +55,45 @@ func extend(cell: int) -> int:
 		to.y = first.y
 	else:
 		to.x = first.x
+	if to != first:
+		_stroke.moved = true
 	var changed := 0
 	while last != to:
 		last += (to - last).sign()
 		var at := last.y * n + last.x
-		if _stroke.erase and marks[at] == _stroke.mark:
-			marks[at] = NONE
-			changed += 1
-		elif not _stroke.erase and shown(at) == NONE:
+		if shown(at) == NONE:
+			if not _stroke.saved:
+				_remember()
+				_stroke.saved = true
 			marks[at] = _stroke.mark
 			changed += 1
 	_stroke.last = last.y * n + last.x
 	return changed
 
 
-func end() -> void:
+## The finger lifts. A tap on a woven cell crosses it out, and on a crossed one empties it. True if
+## that changed something.
+func end() -> bool:
+	var was := _stroke
 	_stroke = {}
+	if was.is_empty() or was.moved:
+		return false
+	_remember()
+	marks[was.first] = OUT if was.mark == WOVEN else NONE
+	return true
+
+
+## Sets a mark, or clears it if the cell has it already: for the keyboard.
+func put(cell: int, mark: int) -> void:
+	_remember()
+	marks[cell] = NONE if marks[cell] == mark else mark
 
 
 func undo() -> bool:
 	if _history.is_empty():
 		return false
 	marks = _history.pop_back()
-	end()
+	_stroke = {}
 	return true
 
 
@@ -87,7 +104,7 @@ func can_undo() -> bool:
 func restart() -> void:
 	marks.fill(NONE)
 	_history.clear()
-	end()
+	_stroke = {}
 
 
 func is_untouched() -> bool:
