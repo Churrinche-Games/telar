@@ -30,6 +30,7 @@ func setup(store: GameStore, shown: int) -> void:
 	for i in w.count():
 		_loom.begun.append(1 if store.progress(shown, i) else 0)
 	_loom.next = store.next_panel(shown)
+	_loom.company = true
 	_loom.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_loom.panel_pressed.connect(_on_panel)
 	add_child(_loom)

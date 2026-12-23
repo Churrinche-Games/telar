@@ -84,3 +84,19 @@ func _mouse(app: App, at: Vector2, down: bool) -> void:
 	e.position = at
 	e.global_position = at
 	app.get_viewport().push_input(e, true)
+
+
+func test_the_llama_never_covers_a_cloth_and_shows_its_face() -> void:
+	_finish_weavings(12)
+	for size in SIZES:
+		var app := _app(size)
+		for w in 12:
+			app.show_home(w)
+			await wait_process_frames(2)
+			var loom := app.home_page().loom()
+			var llama := loom.llama_rect()
+			assert_gt(llama.position.x, loom.cloth_rect().end.x, "%s, weaving %d" % [size, w + 1])
+			assert_lte(llama.position.x + llama.size.x * ClothView.LLAMA_FRONT, loom.size.x + 1.0)
+			assert_gte(loom.cloth_rect().position.x, 11.0, "the loom's ends fit")
+			assert_gt(llama.size.x, 150.0, "%s, weaving %d: large enough" % [size, w + 1])
+			assert_gt(llama.position.y, 0.0)

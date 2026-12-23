@@ -1,6 +1,7 @@
 class_name Drawings
 extends RefCounted
-## EVERY drawing of the game goes through here. Plain shapes for now: the final art replaces this.
+## EVERY drawing of the game goes through here: the engraved ones (src/art, by tools/art) and the lines
+## and marks of the board.
 
 const INK := Color("#4a3b2e")
 const PAPER := Color("#f1e6d6")
@@ -8,8 +9,11 @@ const ACCENT := Color("#b5532a")
 const ERROR := Color("#c0392b")
 const BARE := Color("#e6d8c2")
 const WARP := Color("#c9b698")
-const WOOD := Color("#a47a4e")
+const BEAM := preload("res://src/art/beam.svg")
+const LLAMA := preload("res://src/art/llama.svg")
 const WEAVE_PX := 32
+## Where the cloth hangs on the llama, as shares of its picture.
+const BLANKET := Rect2(0.47, 0.305, 0.23, 0.36)
 
 static var _weave: Texture2D
 
@@ -112,14 +116,52 @@ static func number(on: CanvasItem, middle: Vector2, text: String, size: int, ink
 	)
 
 
-## The loom's bar, or the roll of cloth still to come.
+## The loom's beam, or the roll of cloth still to come. Its ends keep their shape.
 static func bar(on: CanvasItem, box: Rect2) -> void:
-	var style := StyleBoxFlat.new()
-	style.bg_color = WOOD
-	style.border_color = INK
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(int(box.size.y / 2.0))
-	on.draw_style_box(style, box)
+	var k := box.size.y / BEAM.get_height()
+	var cap := BEAM.get_width() * 60.0 / 640.0
+	var across := BEAM.get_width() - cap * 2.0
+	var tall := float(BEAM.get_height())
+	var wide := cap * k
+	var middle := Rect2(box.position.x + wide, box.position.y, box.size.x - wide * 2.0, box.size.y)
+	on.draw_texture_rect_region(BEAM, middle, Rect2(cap, 0, across, tall))
+	var left := Rect2(box.position, Vector2(wide, box.size.y))
+	on.draw_texture_rect_region(BEAM, left, Rect2(0, 0, cap, tall).grow(-1.0))
+	left.position.x = box.end.x - wide
+	on.draw_texture_rect_region(BEAM, left, Rect2(cap + across, 0, cap, tall).grow(-1.0))
+
+
+static func llama_beside(on: CanvasItem, box: Rect2) -> void:
+	# A hair inside its edges: canvases here repeat their textures, and the far edge would show.
+	var whole := Rect2(Vector2.ZERO, LLAMA.get_size()).grow(-3.0)
+	on.draw_texture_rect_region(LLAMA, box, whole)
+
+
+## The llama, with a cloth on its back unless `cloth` is null.
+static func llama(cloth: Weaving) -> Texture2D:
+	if cloth == null:
+		return LLAMA
+	var image := LLAMA.get_image()
+	image.clear_mipmaps()
+	var size := Vector2(image.get_size())
+	var box := Rect2(BLANKET.position * size, BLANKET.size * size)
+	var cell := box.size.x / cloth.size().x
+	var rows := mini(cloth.size().y, int(box.size.y / cell))
+	var edge := size.x * 0.007
+	var whole := Rect2(box.position, Vector2(box.size.x, rows * cell))
+	# A fringe below, and the same outline as the drawing.
+	for i in range(0, cloth.size().x * 2, 2):
+		var x := box.position.x + (i + 0.5) * cell / 2.0
+		image.fill_rect(Rect2i(Rect2(x, whole.end.y, cell * 0.4, size.y * 0.03)), INK)
+	image.fill_rect(Rect2i(whole.grow(edge)), INK)
+	for y in rows:
+		for x in cloth.size().x:
+			var from := box.position + Vector2(x, y) * cell
+			var to := from + Vector2(cell, cell)
+			var pixels := Rect2i(Vector2i(from), Vector2i(to) - Vector2i(from))
+			image.fill_rect(pixels, cloth.colour(x, y))
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
 
 
 static func lock(on: CanvasItem, middle: Vector2, r: float) -> void:

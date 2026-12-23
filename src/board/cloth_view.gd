@@ -6,7 +6,12 @@ signal panel_pressed(index: int)
 signal unrolled
 
 const UNROLL_TIME := 3.0
-const BAR := 26.0
+const BAR := 34.0
+## How much of the llama's width has its head and front legs, and the room they get beside the loom.
+const LLAMA_FRONT := 0.46
+const LLAMA_LEAST := 110.0
+const LLAMA_MOST := 184.0
+const LLAMA_GAP := 24.0
 
 var weaving: Weaving
 ## 1 for each finished panel.
@@ -16,6 +21,8 @@ var begun := PackedByteArray()
 var next := -1
 ## Without the loom's bars or the lines between panels: small pictures.
 var plain := false
+## The llama stands beside the loom, and may go on past the right edge.
+var company := false
 
 var _unroll := UNROLL_TIME
 var _down := -1
@@ -31,13 +38,19 @@ func setup(w: Weaving, done: PackedByteArray) -> void:
 	queue_redraw()
 
 
-## The cloth, centred and as large as fits.
+## The cloth, as large as fits and centred: together with the llama, if it's there.
 func cloth_rect() -> Rect2:
 	var bars := 0.0 if plain else BAR * 2
+	var ends := 0.0 if plain else 24.0
 	var cells := Vector2(weaving.size())
-	var k := minf((size.x - (0.0 if plain else 24.0)) / cells.x, (size.y - bars) / cells.y)
+	var beside := LLAMA_LEAST + LLAMA_GAP if company else 0.0
+	var k := minf((size.x - ends - beside) / cells.x, (size.y - bars) / cells.y)
 	var real := cells * k
-	return Rect2((size - real) / 2.0, real)
+	var at := (size - real) / 2.0
+	if company:
+		var side := minf(LLAMA_MOST, size.x - ends - real.x - LLAMA_GAP)
+		at.x = (size.x - real.x - LLAMA_GAP - side) / 2.0
+	return Rect2(at, real)
 
 
 func panel_rect(index: int) -> Rect2:
@@ -45,6 +58,15 @@ func panel_rect(index: int) -> Rect2:
 	var side := cloth.size.x / weaving.cols
 	var at := Vector2(index % weaving.cols, index / weaving.cols)
 	return Rect2(cloth.position + at * side, Vector2(side, side))
+
+
+## The llama's place: its head and front legs fit between the loom and the edge.
+func llama_rect() -> Rect2:
+	var cloth := cloth_rect()
+	var left := cloth.end.x + LLAMA_GAP
+	var wide := clampf(size.x - left, 0.0, LLAMA_MOST) / LLAMA_FRONT
+	var tall := wide * Drawings.LLAMA.get_height() / Drawings.LLAMA.get_width()
+	return Rect2(left, cloth.end.y + BAR - tall, wide, tall)
 
 
 func unroll() -> void:
@@ -109,6 +131,8 @@ func _draw() -> void:
 	if plain:
 		return
 	var bar := Rect2(cloth.position - Vector2(12, BAR), Vector2(cloth.size.x + 24, BAR))
+	if company:
+		Drawings.llama_beside(self, llama_rect())
 	Drawings.bar(self, bar)
 	bar.position.y = cloth.position.y + shown
 	if is_unrolling():

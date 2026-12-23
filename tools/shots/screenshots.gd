@@ -14,7 +14,8 @@ const SCENES: Array[StringName] = [
 	&"win",
 	&"loom",
 	&"unroll",
-	&"cloth"
+	&"cloth",
+	&"loom_square"
 ]
 
 
@@ -113,6 +114,12 @@ func _act(app: App, scene: StringName) -> void:
 			app.show_cloth(7, true)
 			app.cloth_page().cloth().set_process(false)
 			app.cloth_page().cloth().advance(1.6)
+		&"loom_square":
+			for w in range(7, 9):
+				for i in Weavings.all()[w].count():
+					app._store.solve(w, i)
+			app._store.solve(9, 4)
+			app.show_home()
 		&"cloth":
 			app.show_cloth(7)
 
