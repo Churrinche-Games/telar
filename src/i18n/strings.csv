@@ -64,3 +64,4 @@ HINT_LINE,"En esta fila, con lo que ya marcaste, estas celdas van de una sola ma
 HINT_LINE_COLUMN,"En esta columna, con lo que ya marcaste, estas celdas van de una sola manera.","In this column, with what you have marked, these cells can only go one way."
 HINT_FAR,"En esta fila, ningún grupo puede llegar a estas celdas: quedan vacías.","In this row, no group can reach these cells: they stay empty."
 HINT_FAR_COLUMN,"En esta columna, ningún grupo puede llegar a estas celdas: quedan vacías.","In this column, no group can reach these cells: they stay empty."
+BOMBO_CREDIT,"Bombo legüero: grabación de CarlosCarty (Freesound), CC BY 4.0, cortada y mezclada","Bombo legüero: recording by CarlosCarty (Freesound), CC BY 4.0, cut and mixed"

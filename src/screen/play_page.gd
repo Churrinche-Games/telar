@@ -11,6 +11,7 @@ signal sounded(effect: StringName)
 signal restart_pressed
 
 const TEXT_H := 168.0
+const LINE_NOTES := 10
 ## Everything but the board, gaps included.
 const CHROME := HEADER_H + TEXT_H + BUTTON_H + GAP * 5
 
@@ -207,6 +208,11 @@ func _changed(cell: int) -> void:
 	_moved()
 
 
+## A finished line's note: the more lines are done, the higher.
+static func line_sound(done: int, lines: int) -> StringName:
+	return StringName("line_%d" % clampi(ceili(float(done) * LINE_NOTES / lines), 1, LINE_NOTES))
+
+
 func _moved() -> void:
 	# A hint stays until it's done.
 	if _hint and _state.left_of(_hint).is_empty():
@@ -214,7 +220,7 @@ func _moved() -> void:
 	var lines := _state.done_lines()
 	var done := _state.is_solved()
 	if lines > _lines and not done:
-		sounded.emit(&"line")
+		sounded.emit(line_sound(lines, _state.patch.n * 2))
 	_lines = lines
 	_view.locked = done
 	_refresh()

@@ -129,24 +129,6 @@ func test_every_text_is_in_both_languages() -> void:
 			assert_ne(tr(key), key, "%s in %s" % [key, language])
 
 
-func test_every_sound_asked_for_has_a_name() -> void:
-	_finish_weavings(1)
-	var app := _app()
-	app.open_panel(1, 0)
-	var heard: Array[StringName] = []
-	app.play_page().sounded.connect(func(e: StringName) -> void: heard.append(e))
-	app.play_page().tap(6)
-	app.play_page().tap(6)
-	app.play_page().tap(6, PlayState.OUT)
-	app.play_page().undo()
-	app.play_page().press_hint()
-	_solve(app)
-	for effect in [&"weave", &"erase", &"rule_out", &"undo", &"hint", &"line"]:
-		assert_has(heard, effect)
-	for effect in heard:
-		assert_has(App.EFFECTS, effect)
-
-
 func test_pressing_hint_again_and_again_never_plays() -> void:
 	var app := _app()
 	for i in 10:

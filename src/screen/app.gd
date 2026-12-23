@@ -13,10 +13,39 @@ const SLUG := "telar"
 const MAX_COLUMN := 720.0
 const PAD := 20.0
 const MARGIN := 12.0
-## Every sound the game asks for. There are none yet: Payada will make them.
-const EFFECTS: Array[StringName] = [
-	&"weave", &"weave_soft", &"rule_out", &"erase", &"line", &"undo", &"hint", &"win", &"unroll"
-]
+## Every effect's recordings (made from sound/ by Payada): with several, each play picks one. The lines
+## climb in order, so each is an effect of its own.
+const EFFECT_FILES := {
+	&"weave": ["weave_1", "weave_2", "weave_3", "weave_4", "weave_5", "weave_6"],
+	&"weave_soft":
+	[
+		"weave_soft_1",
+		"weave_soft_2",
+		"weave_soft_3",
+		"weave_soft_4",
+		"weave_soft_5",
+		"weave_soft_6"
+	],
+	&"rule_out": ["rule_out_1", "rule_out_2", "rule_out_3", "rule_out_4"],
+	&"erase": ["erase_1", "erase_2"],
+	&"undo": ["undo"],
+	&"hint": ["hint"],
+	&"shuttle": ["shuttle"],
+	&"win": ["win"],
+	&"unroll": ["unroll"],
+	&"line_1": ["line_1"],
+	&"line_2": ["line_2"],
+	&"line_3": ["line_3"],
+	&"line_4": ["line_4"],
+	&"line_5": ["line_5"],
+	&"line_6": ["line_6"],
+	&"line_7": ["line_7"],
+	&"line_8": ["line_8"],
+	&"line_9": ["line_9"],
+	&"line_10": ["line_10"],
+}
+## The bombo's recording asks for this credit wherever the game is played.
+const BOMBO_URL := "https://freesound.org/people/CarlosCarty/sounds/451314/"
 
 ## Tests replace these before the app enters the tree.
 var store_path := "user://telar.json"
@@ -50,6 +79,12 @@ func _ready() -> void:
 	_language = KitLanguage.apply(_store.settings().language)
 	sound = KitSound.new()
 	add_child(sound)
+	for effect: StringName in EFFECT_FILES:
+		var takes: Array[AudioStream] = []
+		for file: String in EFFECT_FILES[effect]:
+			takes.append(load("res://src/sound/%s.wav" % file))
+		sound.add_takes(effect, takes)
+	sound.set_music(load("res://src/sound/huayno.ogg"))
 	_apply_sound()
 	if _store.solved_panels(0).has(1):
 		show_home()
@@ -210,7 +245,7 @@ func _ask_restart(play: PlayPage) -> void:
 func _on_solved(play: PlayPage, weaving: int, panel: int) -> void:
 	_store.solve(weaving, panel)
 	play.celebrated.connect(_show_win.bind(play, weaving))
-	sound.play(&"win")
+	sound.play(&"shuttle")
 	play.board().colour(instant_win)
 
 
@@ -220,6 +255,7 @@ func _show_win(play: PlayPage, weaving: int) -> void:
 	if _store.is_finished(weaving):
 		show_cloth(weaving, true)
 		return
+	sound.play(&"win")
 	var left := _store.solved_panels(weaving).count(0)
 	var win := _open_sheet()
 	win.add_title(tr("WIN_TITLE"))
@@ -331,7 +367,9 @@ func _show_help() -> void:
 
 
 func _show_about(info: KitGameInfo) -> void:
-	KitPages.about(_open_sheet(), info, _fill_sheet.bind(KitPages.licenses))
+	var about := _open_sheet()
+	KitPages.about(about, info, _fill_sheet.bind(KitPages.licenses))
+	about.add_link(tr("BOMBO_CREDIT"), BOMBO_URL)
 
 
 ## Opens a sheet and lets fill(sheet) put a kit page in it.
