@@ -134,7 +134,9 @@ func test_every_text_is_in_both_languages() -> void:
 
 
 func test_every_sound_asked_for_has_a_name() -> void:
+	_finish_weavings(1)
 	var app := _app()
+	app.open_panel(1, 0)
 	var heard: Array[StringName] = []
 	app.play_page().sounded.connect(func(e: StringName) -> void: heard.append(e))
 	app.play_page().tap(6)
@@ -147,3 +149,31 @@ func test_every_sound_asked_for_has_a_name() -> void:
 		assert_has(heard, effect)
 	for effect in heard:
 		assert_has(App.EFFECTS, effect)
+
+
+func test_in_the_lesson_one_press_does_the_step_on_screen() -> void:
+	var page := _app().play_page()
+	assert_not_null(_button(page, "Do it"), "the text already explains it")
+	for step in Lesson.STEPS[0].size():
+		assert_eq(Lesson.step(0, 0, page.state()), step)
+		page.press_hint()
+	assert_true(page.state().is_solved(), "its four steps finish the first panel")
+
+
+func test_an_open_hint_stands_out_and_shows_what_it_would_do() -> void:
+	_finish_weavings(1)
+	var app := _app()
+	app.open_panel(1, 0)
+	var page := app.play_page()
+	assert_false(page.is_hint_card_shown())
+	page.press_hint()
+	assert_true(page.is_hint_card_shown())
+	assert_not_null(_button(page, "Do it"))
+	assert_eq(page.board().preview, page.shown_hint().marks)
+	assert_eq(page.board().lit_line, Vector2i(page.shown_hint().axis, page.shown_hint().index))
+	var cells := page.shown_hint().cells
+	page.press_hint()
+	assert_false(page.is_hint_card_shown())
+	assert_eq(page.board().flashing, cells, "what it did shines for a moment")
+	page.board().advance(BoardView.FLASH_TIME + 0.1)
+	assert_true(page.board().flashing.is_empty())

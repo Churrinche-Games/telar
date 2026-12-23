@@ -91,6 +91,19 @@ static func ring(on: CanvasItem, box: Rect2, beat: float) -> void:
 	on.draw_rect(box.grow(-3), Color(ACCENT, 0.6 + 0.4 * beat), false, 5.0)
 
 
+## A mark not made yet.
+static func ghost(on: CanvasItem, box: Rect2, mark: int) -> void:
+	if mark == PlayState.WOVEN:
+		on.draw_rect(box, Color(INK, 0.45))
+	elif mark == PlayState.OUT:
+		cross(on, box, true)
+
+
+## Light over a cell that a hint has just done.
+static func shine(on: CanvasItem, box: Rect2, much: float) -> void:
+	on.draw_rect(box, Color(1.0, 0.85, 0.45, 0.75 * much))
+
+
 static func cursor(on: CanvasItem, box: Rect2) -> void:
 	on.draw_rect(box.grow(1), INK, false, 6.0)
 

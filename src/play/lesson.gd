@@ -47,6 +47,18 @@ static func cells(panel: int, index: int, patch: Patch) -> PackedInt32Array:
 	return out
 
 
+## A step as a hint: only the cells it still needs. Null without a step.
+static func as_hint(panel: int, index: int, state: PlayState) -> Hint:
+	if index < 0 or index >= STEPS[panel].size():
+		return null
+	var h := Hint.new()
+	for cell in cells(panel, index, state.patch):
+		if state.shown(cell) != mark(panel, index):
+			h.cells.append(cell)
+			h.marks.append(mark(panel, index))
+	return h
+
+
 static func mark(panel: int, index: int) -> int:
 	return STEPS[panel][index][4]
 

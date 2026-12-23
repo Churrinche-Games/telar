@@ -12,6 +12,8 @@ const MAX_CELL := 104.0
 const GAP := 10.0
 ## Seconds to colour the whole panel.
 const COLOUR_TIME := 1.0
+## Seconds a hint's cells shine once it has done them.
+const FLASH_TIME := 0.7
 
 var locked := false
 ## The cells a lesson or a hint lights up.
@@ -19,6 +21,11 @@ var lit := PackedInt32Array():
 	set(value):
 		lit = value
 		_over.queue_redraw()
+## What a hint would put in the lit cells, one mark each; empty without a hint.
+var preview := PackedByteArray()
+## The line a hint looks at, as (axis, index); axis -1 without one.
+var lit_line := Vector2i(-1, -1)
+var flashing := PackedInt32Array()
 ## For the keyboard; -1 while it isn't used.
 var cursor := -1:
 	set(value):
@@ -34,6 +41,7 @@ var _board := Rect2()
 var _touched := -1
 var _colour := -1.0
 var _clock := 0.0
+var _flash := 0.0
 ## What the marks look like now, worked out once per change.
 var _shown := PackedByteArray()
 var _placed: Array[Array] = [[], []]
@@ -86,6 +94,11 @@ func refresh() -> void:
 	queue_redraw()
 
 
+func flash(cells: PackedInt32Array) -> void:
+	flashing = cells
+	_flash = 0.0
+
+
 func is_colouring() -> bool:
 	return _colour >= 0.0 and _colour < COLOUR_TIME
 
@@ -99,6 +112,11 @@ func colour(at_once: bool) -> void:
 
 func advance(dt: float) -> void:
 	_clock += dt
+	if not flashing.is_empty():
+		_flash += dt
+		if _flash >= FLASH_TIME:
+			flashing = PackedInt32Array()
+		_over.queue_redraw()
 	if is_colouring():
 		_colour += dt
 		if _colour >= COLOUR_TIME:
@@ -213,10 +231,31 @@ func _draw() -> void:
 
 
 func _draw_over() -> void:
-	for cell in lit:
-		Drawings.ring(_over, cell_rect(cell), 0.5 + 0.5 * sin(_clock * 4.0))
+	if lit_line.x >= 0:
+		_draw_lit_line()
+	for i in lit.size():
+		var box := cell_rect(lit[i])
+		if i < preview.size():
+			Drawings.ghost(_over, box, preview[i])
+		Drawings.ring(_over, box, 0.5 + 0.5 * sin(_clock * 4.0))
+	for cell in flashing:
+		Drawings.shine(_over, cell_rect(cell), 1.0 - _flash / FLASH_TIME)
 	if cursor >= 0:
 		Drawings.cursor(_over, cell_rect(cursor))
+
+
+## A frame around the whole line and its numbers: the hint says "this row".
+func _draw_lit_line() -> void:
+	var clue: PackedInt32Array = _state.patch.clues[lit_line.x][lit_line.y]
+	var numbers := maxi(1, clue.size()) * _cell * 0.62 + GAP
+	var at := _cell * lit_line.y
+	var box := Rect2(_board.position + Vector2(0, at), Vector2(_board.size.x, _cell))
+	box = box.grow_individual(numbers, 0, 0, 0)
+	if lit_line.x == Patch.COLUMN:
+		box = Rect2(_board.position + Vector2(at, 0), Vector2(_cell, _board.size.y))
+		box = box.grow_individual(0, numbers, 0, 0)
+	_over.draw_rect(box, Color(Drawings.ACCENT, 0.13))
+	_over.draw_rect(box, Drawings.ACCENT, false, 4.0)
 
 
 func _draw_clue(axis: int, index: int) -> void:

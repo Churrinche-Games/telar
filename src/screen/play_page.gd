@@ -25,6 +25,7 @@ var _tools: Array[Button] = []
 var _undo: Button
 var _hint_button: Button
 var _hint: Hint
+var _card: Panel
 var _lines := 0
 
 
@@ -46,9 +47,22 @@ func setup(state: PlayState, weaving: int, panel: int, title: String) -> void:
 	var text_box := Control.new()
 	text_box.custom_minimum_size = Vector2(0, TEXT_H)
 	add_child(text_box)
+	# Behind the text while a hint is open.
+	_card = Panel.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(Drawings.ACCENT, 0.12)
+	style.border_color = Drawings.ACCENT
+	style.set_border_width_all(4)
+	style.set_corner_radius_all(18)
+	_card.add_theme_stylebox_override("panel", style)
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.set_anchors_preset(Control.PRESET_FULL_RECT)
+	text_box.add_child(_card)
 	_text = _new_label("", 28)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_text.offset_left = 20
+	_text.offset_right = -20
 	text_box.add_child(_text)
 	_add_spacer()
 	var both := ButtonGroup.new()
@@ -69,6 +83,12 @@ func setup(state: PlayState, weaving: int, panel: int, title: String) -> void:
 	for b: Button in [_undo, _hint_button, _new_button(tr("RESTART"), restart_pressed.emit)]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tools.add_child(b)
+	_hint_button.draw.connect(
+		func() -> void:
+			if _hint:
+				var whole := Rect2(Vector2.ZERO, _hint_button.size)
+				_hint_button.draw_rect(whole.grow(-3), Drawings.ACCENT, false, 6.0)
+	)
 	_view.locked = state.is_solved()
 	_lines = state.done_lines()
 	pick_tool(PlayState.WOVEN)
@@ -121,14 +141,25 @@ func restart() -> void:
 	_moved()
 
 
-## The first press explains, the second does it.
+func shown_hint() -> Hint:
+	return _hint
+
+
+func is_hint_card_shown() -> bool:
+	return _card.visible
+
+
+## The first press explains, the second does it. In the lesson the text already explains the step, so
+## one press does it.
 func press_hint() -> void:
 	if _view.locked:
 		return
-	if _hint:
-		_state.apply(_hint)
+	var ready := _hint if _hint else _lesson_hint()
+	if ready:
+		_state.apply(ready)
 		sounded.emit(&"weave")
 		_moved()
+		_view.flash(ready.cells)
 		return
 	_hint = _state.hint()
 	sounded.emit(&"hint")
@@ -222,10 +253,20 @@ func _moved() -> void:
 		solved.emit()
 
 
+func _lesson_hint() -> Hint:
+	if _weaving != 0:
+		return null
+	return Lesson.as_hint(_panel, Lesson.step(_weaving, _panel, _state), _state)
+
+
 func _refresh() -> void:
 	_undo.disabled = not _state.can_undo()
-	_hint_button.text = tr("HINT_APPLY" if _hint else "HINT")
+	_hint_button.queue_redraw()
+	_hint_button.text = tr("HINT_APPLY" if _hint or _lesson_hint() else "HINT")
+	_card.visible = _hint != null
 	_text.text = ""
+	_view.preview = _hint.marks if _hint else PackedByteArray()
+	_view.lit_line = Vector2i(_hint.axis, _hint.index) if _hint else Vector2i(-1, -1)
 	_view.lit = PackedInt32Array()
 	if _hint:
 		_text.text = tr(_hint.text_key)
