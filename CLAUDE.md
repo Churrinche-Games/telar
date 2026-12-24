@@ -63,7 +63,7 @@ docs/superpowers/      specs/ and plans/
 - **TDD is the rule:** write a failing test first, watch it fail, then write the minimal code to pass.
 - Feature folders in `src/`; tests in `tests/` mirroring them. Pure logic in plain `RefCounted` scripts, out of nodes and scenes.
 - Static typing in GDScript everywhere.
-- Pages emit `sounded(name)`; `App.EFFECT_FILES` lists every effect and its files. The music is a slow huayno.
+- Pages emit `sounded(name)`; `App.EFFECT_FILES` lists every effect and its files. The music is a slow huayno. Juan approved it, playing on a phone (2026-12-24).
 - The screens come from Acequias (`~/src/acequias`), copied and adapted; a fix there may be needed here too.
 - Art is made with the kit's art engine (the `game-art` skill): real subjects traced from CC0 or public domain photos, then engraved (portfolio design, Art direction; reference `~/src/game-kit/tools/art/traced-study.html`).
 - Sound is performed from real recordings by Payada Sound Engine, never synthesized: follow `~/src/payada-sound-engine/docs/guide.md`. Recipes live in `sound/`, finished files in `src/sound/`; never edit a finished file.
