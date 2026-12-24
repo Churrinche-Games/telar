@@ -3,12 +3,28 @@
 set -uo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 out="$(mktemp -d)"
-trap 'rm -rf "$out"' EXIT
+brand="$(mktemp -d)"
+trap 'rm -rf "$out" "$brand"' EXIT
+node "$root/tools/art/brand.mjs" "$brand" > /dev/null &
 for group in llama loom; do ART_OUT="$out" node "$root/tools/art/build.mjs" "$group" & done
 wait
 if diff -r -x "*.import" "$out" "$root/src/art"; then
   echo "ok   test_the_art_matches_its_script"
 else
   echo "FAIL test_the_art_matches_its_script: run node tools/art/build.mjs" >&2
+  exit 1
+fi
+for f in icon icon-foreground icon-background icon-monochrome; do
+  if cmp -s "$brand/$f.svg" "$root/src/brand/$f.svg"; then
+    echo "ok   test_${f}_matches_its_script"
+  else
+    echo "FAIL test_${f}_matches_its_script: run node tools/art/brand.mjs" >&2
+    exit 1
+  fi
+done
+if grep -qxF 'config/icon="res://src/brand/icon.svg"' "$root/project.godot" && [ "$(grep -c "adaptive_monochrome_432x432=\"res://src/brand/icon-monochrome.svg\"" "$root/export_presets.cfg")" = 2 ]; then
+  echo "ok   test_the_builds_use_the_icon"
+else
+  echo "FAIL test_the_builds_use_the_icon" >&2
   exit 1
 fi

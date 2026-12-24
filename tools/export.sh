@@ -6,6 +6,8 @@
 #                              trying it out; Play rejects a debuggable bundle. Installs the Android
 #                              build template into android/ (ignored by git) if it is missing; the
 #                              first run downloads Gradle into ~/.gradle.
+#   tools/export.sh apk        build/android/telar.apk, the same game as a file to install on a phone and
+#                              try out (debug-signed, never published)
 #   tools/export.sh aab-release  the same, release-signed with the upload key named by
 #                              GODOT_ANDROID_KEYSTORE_RELEASE_PATH, _USER and _PASSWORD (never in the repo).
 # Then checks what it built.
@@ -41,5 +43,13 @@ case "${1:-}" in
     grep -q "base/manifest/AndroidManifest.xml" <<< "$(unzip -l build/android/telar.aab)" || { echo "AAB lacks its manifest" >&2; exit 1; }
     echo "ok   build/android/telar.aab ($(du -h build/android/telar.aab | cut -f1))"
     ;;
-  *) echo "usage: tools/export.sh web|aab|aab-release" >&2; exit 2 ;;
+  apk)
+    mkdir -p build/android && rm -f build/android/telar.apk
+    template=()
+    [ -d android/build ] || template=(--install-android-build-template)
+    "$GODOT" --headless ${template[@]+"${template[@]}"} --export-debug "Android APK" build/android/telar.apk
+    [ -s build/android/telar.apk ] || { echo "no APK written" >&2; exit 1; }
+    echo "ok   build/android/telar.apk ($(du -h build/android/telar.apk | cut -f1))"
+    ;;
+  *) echo "usage: tools/export.sh web|apk|aab|aab-release" >&2; exit 2 ;;
 esac

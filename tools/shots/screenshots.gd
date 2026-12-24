@@ -1,46 +1,53 @@
 extends SceneTree
-## Every screen as a PNG, for reviews. Needs a window (no --headless):
-##   $GODOT --path . -s tools/shots/screenshots.gd -- <out_dir> <es|en> [WxH ...]
+## Store screenshots: the game's scenes at the stores' sizes, in one language.
+##   $GODOT --path . -s tools/shots/screenshots.gd -- <out_dir> <es|en> [WxH ...] [--all]
+## Writes <out_dir>/<store lang>-<W>x<H>-<n>-<scene>.png: the store language is the folder's name
+## (es-419, en-US) and n the scene's place in the store, from 1. With --all, also the scenes that
+## don't go in the stores (for reviews). Needs a window (no --headless).
 
 const BASE := Vector2(720, 1280)
-const SCENES: Array[StringName] = [
-	&"first",
-	&"lesson",
-	&"small",
-	&"half",
-	&"broken",
-	&"hint",
-	&"coloured",
-	&"win",
-	&"loom",
-	&"unroll",
-	&"cloth",
-	&"loom_square"
+## In the order they go in the stores.
+const SCENES: Array[StringName] = [&"cloth", &"half", &"loom", &"win", &"lesson"]
+const EXTRA: Array[StringName] = [
+	&"first", &"small", &"broken", &"hint", &"coloured", &"unroll", &"loom_square"
 ]
+## Phone 9:16 (also Play's tablet slots), a tall phone at Play's 2:1 limit, a 4:3 tablet in
+## portrait (the game is portrait-locked), and a 16:9 desktop window.
+const SIZES: Array[Vector2i] = [
+	Vector2i(1080, 1920), Vector2i(1080, 2160), Vector2i(1536, 2048), Vector2i(1920, 1080)
+]
+## One save per language, so two runs can go side by side.
+var _path: String
 
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var sizes: Array[Vector2i] = []
+	var scenes := SCENES.duplicate()
 	for a in args.slice(2):
+		if a == "--all":
+			scenes.append_array(EXTRA)
+			continue
 		sizes.append(Vector2i(int(a.get_slice("x", 0)), int(a.get_slice("x", 1))))
 	if sizes.is_empty():
-		sizes = [Vector2i(720, 1280)]
+		sizes = SIZES
+	_path = "user://shots/store_%s.json" % args[1]
 	DirAccess.make_dir_recursive_absolute(args[0])
-	_run.call_deferred(args[0], args[1], sizes)
+	_run.call_deferred(args[0], args[1], sizes, scenes)
 
 
-func _run(out: String, language: String, sizes: Array[Vector2i]) -> void:
+func _run(out: String, language: String, sizes: Array[Vector2i], scenes: Array[StringName]) -> void:
 	for px in sizes:
-		for i in SCENES.size():
-			var image := await _shot(px, language, SCENES[i])
+		for i in scenes.size():
+			var image := await _shot(px, language, scenes[i])
 			image.convert(Image.FORMAT_RGB8)
-			image.save_png(out.path_join("%dx%d-%02d-%s.png" % [px.x, px.y, i + 1, SCENES[i]]))
+			var file := "%s-%dx%d-%d-%s.png" % [out.get_file(), px.x, px.y, i + 1, scenes[i]]
+			image.save_png(out.path_join(file))
 	quit()
 
 
 func _shot(px: Vector2i, language: String, scene: StringName) -> Image:
-	var path := "user://shots/%s_%d.json" % [language, px.x]
+	var path := _path
 	DirAccess.remove_absolute(path)
 	var store := GameStore.new(path)
 	store.set_setting("language", language)
@@ -121,7 +128,7 @@ func _act(app: App, scene: StringName) -> void:
 			app._store.solve(9, 4)
 			app.show_home()
 		&"cloth":
-			app.show_cloth(7)
+			app.show_cloth(6)
 
 
 func _without(app: App, id: String) -> GameStore:
