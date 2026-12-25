@@ -1,0 +1,43 @@
+--- a/src/play/game_store.gd
++++ b/src/play/game_store.gd
+@@ -12,7 +12,7 @@
+ var _settings: Dictionary
+ 
+ 
+-func _init(path: String = "user://telar.json") -> void:
++func _init(path: String = "user://telar_open.json") -> void:
+ 	_store = SaveStore.new(path, VERSION)
+ 	var data := _store.load_data({})
+ 	if data.get("solved") is Array:
+@@ -57,7 +57,7 @@
+ 
+ ## The first is always open; each of the others, once the one before is finished.
+ func is_open(weaving: int) -> bool:
+-	return weaving == 0 or is_finished(weaving - 1)
++	return weaving >= 0
+ 
+ 
+ ## The weaving on the loom: the first that isn't finished, or the last one.
+--- a/src/screen/app.gd
++++ b/src/screen/app.gd
+@@ -48,7 +48,7 @@
+ const BOMBO_URL := "https://freesound.org/people/CarlosCarty/sounds/451314/"
+ 
+ ## Tests replace these before the app enters the tree.
+-var store_path := "user://telar.json"
++var store_path := "user://telar_open.json"
+ var store_override: StringName = &""
+ var quit_handler: Callable
+ ## Tests skip the colouring of a finished panel.
+@@ -86,10 +86,7 @@
+ 		sound.add_takes(effect, takes)
+ 	sound.set_music(load("res://src/sound/huayno.ogg"))
+ 	_apply_sound()
+-	if _store.solved_panels(0).has(1):
+-		show_home()
+-	else:
+-		open_panel(0, 0)
++	show_home(5)
+ 
+ 
+ func _notification(what: int) -> void:

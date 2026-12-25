@@ -137,31 +137,37 @@ static func llama_beside(on: CanvasItem, box: Rect2) -> void:
 	on.draw_texture_rect_region(LLAMA, box, whole)
 
 
-## The llama, with a cloth on its back unless `cloth` is null.
-static func llama(cloth: Weaving) -> Texture2D:
-	if cloth == null:
-		return LLAMA
+## The llama wearing a weaving: the panels in `finished` in their colours, the others bare thread.
+static func llama(cloth: Weaving, finished: PackedByteArray) -> Texture2D:
 	var image := LLAMA.get_image()
 	image.clear_mipmaps()
 	var size := Vector2(image.get_size())
-	var box := Rect2(BLANKET.position * size, BLANKET.size * size)
-	var cell := box.size.x / cloth.size().x
-	var rows := mini(cloth.size().y, int(box.size.y / cell))
-	var edge := size.x * 0.007
-	var whole := Rect2(box.position, Vector2(box.size.x, rows * cell))
+	var whole := blanket(cloth)
+	var cell := whole.size.x / cloth.size().x
 	# A fringe below, and the same outline as the drawing.
 	for i in range(0, cloth.size().x * 2, 2):
-		var x := box.position.x + (i + 0.5) * cell / 2.0
+		var x := whole.position.x + (i + 0.5) * cell / 2.0
 		image.fill_rect(Rect2i(Rect2(x, whole.end.y, cell * 0.4, size.y * 0.03)), INK)
-	image.fill_rect(Rect2i(whole.grow(edge)), INK)
-	for y in rows:
+	image.fill_rect(Rect2i(whole.grow(size.x * 0.007)), INK)
+	for y in cloth.size().y:
 		for x in cloth.size().x:
-			var from := box.position + Vector2(x, y) * cell
-			var to := from + Vector2(cell, cell)
-			var pixels := Rect2i(Vector2i(from), Vector2i(to) - Vector2i(from))
-			image.fill_rect(pixels, cloth.colour(x, y))
+			var from := Vector2i(whole.position + Vector2(x, y) * cell)
+			var to := Vector2i(whole.position + Vector2(x + 1, y + 1) * cell)
+			var ink := cloth.colour(x, y)
+			if not finished[y / cloth.n * cloth.cols + x / cloth.n]:
+				ink = WARP if x % 2 else BARE
+			image.fill_rect(Rect2i(from, to - from), ink)
 	image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)
+
+
+## Where a weaving hangs in the llama's picture, whole and in the middle of its back.
+static func blanket(cloth: Weaving) -> Rect2:
+	var size := LLAMA.get_size()
+	var back := Rect2(BLANKET.position * size, BLANKET.size * size)
+	var cells := Vector2(cloth.size())
+	var hangs := cells * minf(back.size.x / cells.x, back.size.y / cells.y)
+	return Rect2(back.position + Vector2((back.size.x - hangs.x) / 2.0, 0), hangs)
 
 
 static func lock(on: CanvasItem, middle: Vector2, r: float) -> void:

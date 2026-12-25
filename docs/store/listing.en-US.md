@@ -20,7 +20,7 @@ When you finish the last panel, the whole cloth unrolls in full colour, with the
 • Unlimited hints that explain why. The move is yours.
 • Undo as much as you like. No clock, no lives, no rush.
 • Animals, plants and places from Argentina, drawn for the game.
-• A llama that keeps you company and wears the last cloth you finished.
+• A llama that keeps you company and wears the cloth you are weaving.
 • A calm Andean huayno, and the sound of a real loom.
 • Spanish and English. Works offline.
 

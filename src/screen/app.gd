@@ -256,12 +256,11 @@ func _show_win(play: PlayPage, weaving: int) -> void:
 		show_cloth(weaving, true)
 		return
 	sound.play(&"win")
-	var left := _store.solved_panels(weaving).count(0)
+	var finished := _store.solved_panels(weaving)
+	var left := finished.count(0)
 	var win := _open_sheet()
 	win.add_title(tr("WIN_TITLE"))
-	# It wears the last cloth that was finished.
-	var worn := Weavings.all()[weaving - 1] if weaving > 0 else null
-	win.add_image(Drawings.llama(worn), 300.0)
+	win.add_image(Drawings.llama(Weavings.all()[weaving], finished), 300.0)
 	win.add_text(tr("WIN_LEFT_ONE") if left == 1 else tr("WIN_LEFT_MANY") % left)
 	win.add_button(tr("WIN_NEXT"), open_panel.bind(weaving, _store.next_panel(weaving)))
 	win.add_button(tr("BACK_TO_LOOM"), show_home.bind(weaving))

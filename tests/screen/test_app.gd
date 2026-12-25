@@ -28,6 +28,16 @@ func test_panel_by_panel_to_the_whole_cloth_and_the_next_weaving() -> void:
 	assert_eq(app.home_page().shown(), 1)
 
 
+func test_the_llama_wears_the_cloth_in_progress() -> void:
+	_finish_weavings(4)
+	var app := _app()
+	app.open_panel(4, 3)
+	_solve(app)
+	var seen: TextureRect = app.sheet().find_children("*", "TextureRect", true, false)[0]
+	var expected := Drawings.llama(Weavings.all()[4], [0, 0, 0, 1, 0, 0]).get_image()
+	assert_eq(seen.texture.get_image().get_data(), expected.get_data())
+
+
 func test_a_half_done_panel_is_kept() -> void:
 	var app := _app()
 	app.play_page().tap(3)

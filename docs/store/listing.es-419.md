@@ -20,7 +20,7 @@ Cuando terminás el último paño, se desenrolla el tejido entero, a todo color,
 • Pistas sin límite, que te explican el porqué. La jugada la hacés vos.
 • Deshacé todo lo que quieras. Sin reloj, sin vidas y sin apuro.
 • Animales, plantas y lugares de la Argentina, dibujados para el juego.
-• Una llama que te acompaña y se pone el último tejido que terminaste.
+• Una llama que te acompaña y lleva puesto el tejido que estás haciendo.
 • Un huayno tranquilo de fondo, y el sonido de un telar de verdad.
 • Español e inglés. Funciona sin conexión.
 

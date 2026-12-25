@@ -106,7 +106,7 @@ Portrait 720×1280.
 Final art is made with the kit's art engine (the `game-art` skill): subjects traced from CC0 or public domain photos, then engraved. Until then the game uses plain shapes, behind one script that says which drawing goes where.
 
 - Woven cells are drawn as interlaced threads, not flat squares; bare cells show the warp. It must read in greyscale.
-- The companion is a **llama** *(my call)* that watches from beside the loom and wears a finished cloth on the win sheet.
+- The companion is a **llama** *(my call)* that watches from beside the loom and wears the cloth in progress on the win sheet: the finished panels in colour, the rest bare thread (Juan, 2026-12-25).
 - The cloth's colours are an exception to one ink per drawing, limited to finished weavings *(my call)*; everything else keeps one ink.
 - **Art sheet for Juan:** a half-solved 10×10 at phone size, one finished 2×3 weaving in colour, the llama.
 
