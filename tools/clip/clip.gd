@@ -59,7 +59,7 @@ func _process(delta: float) -> void:
 		_caption.text = caption[_lang]
 		# A card never gets narrower by itself.
 		card.reset_size()
-		card.position.y = TOP_Y
+		card.position = Vector2((_app.size.x - card.size.x) / 2.0, TOP_Y)
 	if _time >= Plan.LENGTH:
 		# What was recorded must be what the plan's tests checked: the whole cloth, unrolled.
 		var done := _app.cloth_page() and not _app.cloth_page().cloth().is_unrolling()
@@ -84,7 +84,7 @@ func _fresh_store() -> String:
 	return path
 
 
-## A dark card centred across the screen; _process sets its text and height.
+## A dark card centred across the screen; _process sets its text and place.
 func _build_caption() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 10
@@ -99,9 +99,6 @@ func _build_caption() -> void:
 	style.content_margin_top = 12
 	style.content_margin_bottom = 12
 	card.add_theme_stylebox_override("panel", style)
-	card.anchor_left = 0.5
-	card.anchor_right = 0.5
-	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	layer.add_child(card)
 	_caption = Label.new()
 	_caption.add_theme_font_size_override("font_size", 44)
