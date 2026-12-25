@@ -16,6 +16,22 @@ func test_every_screen_fits_at_every_size() -> void:
 		_check(app, "cloth %s" % size)
 
 
+func test_titles_are_never_cut() -> void:
+	_finish_weavings(11)
+	for language in ["en", "es"]:
+		GameStore.new(path).set_setting("language", language)
+		for size in SIZES:
+			var app := _app(size)
+			app.open_panel(11, 8)
+			await wait_process_frames(2)
+			var title: Label = app.page()._title
+			var wide := title.get_theme_font("font").get_string_size(
+				title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, title.get_theme_font_size("font_size")
+			)
+			assert_lte(wide.x, title.size.x, "%s %s: %s" % [language, size, title.text])
+			assert_gte(title.get_theme_font_size("font_size"), 32, "still easy to read")
+
+
 func _check(app: App, what: String) -> void:
 	var page := app.page()
 	assert_lte(page.get_combined_minimum_size().y, page.size.y + 0.5, "%s: height" % what)

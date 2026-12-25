@@ -8,6 +8,7 @@ signal mute_pressed
 
 const GAP := 14
 const HEADER_H := 80.0
+const TITLE_SIZE := 44
 ## Buttons are at least 48 dp tall.
 const BUTTON_H := 96.0
 
@@ -40,9 +41,10 @@ func _add_header(title: String, with_back: bool) -> void:
 	var row := _add_row(HEADER_H)
 	if with_back:
 		row.add_child(_new_icon_button(preload("res://src/screen/back.svg"), back_pressed.emit))
-	_title = _new_label(title, 44)
+	_title = _new_label(title, TITLE_SIZE)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title.clip_text = true
+	_title.resized.connect(_fit_title)
 	row.add_child(_title)
 	_mute = _new_icon_button(SOUND_ON, mute_pressed.emit)
 	row.add_child(_mute)
@@ -51,6 +53,18 @@ func _add_header(title: String, with_back: bool) -> void:
 	)
 	settings.tooltip_text = tr("SETTINGS_TITLE")
 	row.add_child(settings)
+
+
+## A long title gets smaller instead of being cut.
+func _fit_title() -> void:
+	var wide := (
+		_title
+		. get_theme_font("font")
+		. get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE)
+		. x
+	)
+	var fits := floori(TITLE_SIZE * minf(1.0, _title.size.x / wide))
+	_title.add_theme_font_size_override("font_size", fits)
 
 
 func show_muted(muted: bool) -> void:

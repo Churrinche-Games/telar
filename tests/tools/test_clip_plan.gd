@@ -1,6 +1,6 @@
 extends GutTest
-## The gameplay clip's script (tools/clip): threads go in at once, the last one finishes the panel, and
-## there's time to see the whole cloth (docs: kit gameplay-clip.md).
+## The gameplay clip's script (tools/clip): threads go in at once, each where a person could work it out,
+## the last one finishes the panel, and there's time to see the whole cloth (docs: kit gameplay-clip.md).
 
 const Plan := preload("res://tools/clip/clip_plan.gd")
 
@@ -8,8 +8,6 @@ const Plan := preload("res://tools/clip/clip_plan.gd")
 ## Plays the finger's moves on the rules: when the first cell and the win come.
 func _play() -> Dictionary:
 	var s := PlayState.start(Plan.patch())
-	for cell in Plan.start_cells():
-		s.put(cell, PlayState.WOVEN)
 	var out := {"first": -1.0, "win": -1.0, "last": 0.0}
 	for move: Dictionary in Plan.moves():
 		assert_gte(float(move.at), float(out.last), "in order")
@@ -18,7 +16,7 @@ func _play() -> Dictionary:
 			&"press":
 				assert_true(s.begin(move.cell))
 			&"drag":
-				assert_eq(s.extend(move.cell), 1)
+				assert_lte(s.extend(move.cell), 1, "no cell is skipped")
 			&"lift":
 				s.end()
 		if out.first < 0.0:
@@ -26,6 +24,60 @@ func _play() -> Dictionary:
 		if s.is_solved() and out.win < 0.0:
 			out.win = move.at
 	return out
+
+
+## The cells of each stroke.
+func _strokes() -> Array[PackedInt32Array]:
+	var out: Array[PackedInt32Array] = []
+	var cells := PackedInt32Array()
+	for move: Dictionary in Plan.moves():
+		if move.what == &"lift":
+			out.append(cells)
+			cells = PackedInt32Array()
+		else:
+			cells.append(move.cell)
+	return out
+
+
+func test_every_stroke_follows_from_a_line_and_what_is_known() -> void:
+	var known := PlayState.start(Plan.patch())
+	for stroke in _strokes():
+		assert_true(_follows(known, stroke), "%s" % stroke)
+
+
+## Whether a row or column settles these cells, with the crosses the game shows; then all it settles is known.
+func _follows(known: PlayState, stroke: PackedInt32Array) -> bool:
+	var p := known.patch
+	for axis in 2:
+		var index := stroke[0] / p.n if axis == Patch.ROW else stroke[0] % p.n
+		var found := Line.solve(
+			p.n,
+			p.clues[axis][index],
+			known.bits(axis, index, PlayState.WOVEN, true),
+			known.bits(axis, index, PlayState.OUT, true)
+		)
+		var settled := PackedInt32Array()
+		for k in p.n:
+			var cell := p.cell(axis, index, k)
+			if found.x >> k & 1:
+				settled.append(cell)
+		if not Array(stroke).all(func(cell: int) -> bool: return cell in settled):
+			continue
+		for k in p.n:
+			if found.x >> k & 1:
+				known.marks[p.cell(axis, index, k)] = PlayState.WOVEN
+			elif found.y >> k & 1:
+				known.marks[p.cell(axis, index, k)] = PlayState.OUT
+		return true
+	return false
+
+
+func test_it_starts_with_a_whole_row_and_then_a_column() -> void:
+	var strokes := _strokes()
+	var n := Plan.patch().n
+	assert_eq(strokes[0].size(), n)
+	assert_eq(strokes[0][1] - strokes[0][0], 1)
+	assert_eq(strokes[1][1] - strokes[1][0], n)
 
 
 func test_threads_go_in_within_two_seconds() -> void:

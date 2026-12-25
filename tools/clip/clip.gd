@@ -13,6 +13,7 @@ const TOP_Y := 24.0
 var _lang := "es"
 var _time := 0.0
 var _next := 0
+var _moves := Plan.moves()
 var _app: App
 var _caption: Label
 
@@ -29,8 +30,6 @@ func _ready() -> void:
 	# Before the clip: straight on the panel, so nothing sounds.
 	_app.sound.effects_on = false
 	_app.open_panel(Plan.WEAVING, Plan.PANEL)
-	for cell in Plan.start_cells():
-		_app.play_page().tap(cell)
 	_app.sound.effects_on = true
 	_build_caption()
 
@@ -42,22 +41,24 @@ func _process(delta: float) -> void:
 		push_error("clip: the window stopped drawing at %.2f s; the recording is frozen" % _time)
 		get_tree().quit(1)
 		return
-	var moves := Plan.moves()
-	while _next < moves.size() and _time >= float(moves[_next].at):
+	while _next < _moves.size() and _time >= float(_moves[_next].at):
 		var board := _app.play_page().board()
-		match moves[_next].what:
+		# As a finger would, so its row and column light up.
+		match _moves[_next].what:
 			&"press":
-				board.pressed.emit(moves[_next].cell)
+				board.press(board.cell_rect(_moves[_next].cell).get_center())
 			&"drag":
-				board.dragged.emit(moves[_next].cell)
+				board.drag(board.cell_rect(_moves[_next].cell).get_center())
 			&"lift":
-				board.released.emit()
+				board.release()
 		_next += 1
 	var caption := Plan.caption_at(_time)
 	var card := _caption.get_parent() as Control
 	card.visible = not caption.is_empty()
 	if card.visible:
 		_caption.text = caption[_lang]
+		# A card never gets narrower by itself.
+		card.reset_size()
 		card.position.y = TOP_Y
 	if _time >= Plan.LENGTH:
 		# What was recorded must be what the plan's tests checked: the whole cloth, unrolled.
