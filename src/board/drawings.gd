@@ -59,8 +59,10 @@ static func bare(on: CanvasItem, box: Rect2) -> void:
 	on.draw_rect(box, BARE)
 	for k in 4:
 		var x := box.position.x + box.size.x * (k + 0.5) / 4.0
+		# Faint: they must not be taken for the lines between columns.
+		var ink := Color(WARP, 0.45)
 		on.draw_line(
-			Vector2(x, box.position.y), Vector2(x, box.end.y), WARP, maxf(1.0, box.size.x * 0.03)
+			Vector2(x, box.position.y), Vector2(x, box.end.y), ink, maxf(1.0, box.size.x * 0.03)
 		)
 
 
@@ -78,8 +80,8 @@ static func cross(on: CanvasItem, box: Rect2, own: bool) -> void:
 static func grid(on: CanvasItem, box: Rect2, n: int) -> void:
 	var cell := box.size.x / n
 	for i in n + 1:
-		var thick := 4.0 if i % 5 == 0 or i == n else 1.5
-		var ink := Color(INK, 1.0 if thick > 2.0 else 0.45)
+		var thick := 5.0 if i % 5 == 0 or i == n else 2.0
+		var ink := Color(INK, 1.0 if thick > 2.0 else 0.6)
 		var at := cell * i
 		on.draw_line(
 			box.position + Vector2(at, 0), box.position + Vector2(at, box.size.y), ink, thick

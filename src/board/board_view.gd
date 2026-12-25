@@ -35,6 +35,8 @@ var _weaving: Weaving
 var _corner: Vector2i
 var _cell := 40.0
 var _board := Rect2()
+## The room for the numbers, left of the board and above it.
+var _gutter := Vector2.ZERO
 var _touched := -1
 var _colour := -1.0
 var _clock := 0.0
@@ -75,6 +77,14 @@ func cell_size() -> float:
 func cell_rect(cell: int) -> Rect2:
 	var at := Vector2(cell % _state.patch.n, cell / _state.patch.n)
 	return Rect2(_board.position + at * _cell, Vector2(_cell, _cell))
+
+
+## Behind a line's numbers, as wide as the line and up to the board.
+func band(axis: int, index: int) -> Rect2:
+	var at := _cell * index
+	if axis == Patch.COLUMN:
+		return Rect2(_board.position + Vector2(at, -_gutter.y), Vector2(_cell, _gutter.y))
+	return Rect2(_board.position + Vector2(-_gutter.x, at), Vector2(_gutter.x, _cell))
 
 
 func refresh() -> void:
@@ -132,10 +142,10 @@ func _measure(room: Vector2) -> void:
 	var share := 0.62
 	_cell = minf((room.x - GAP * 2) / (n + across * share), (room.y - GAP * 2) / (n + down * share))
 	_cell = floorf(clampf(_cell, 8.0, MAX_CELL))
-	var gutter := Vector2(across, down) * _cell * share + Vector2(GAP, GAP)
+	_gutter = Vector2(across, down) * _cell * share + Vector2(GAP, GAP)
 	var side := _cell * n
-	var left := maxf(0.0, (room.x - gutter.x - side - GAP) / 2.0)
-	_board = Rect2(Vector2(left, 0) + gutter, Vector2(side, side))
+	var left := maxf(0.0, (room.x - _gutter.x - side - GAP) / 2.0)
+	_board = Rect2(Vector2(left, 0) + _gutter, Vector2(side, side))
 
 
 # --- touches --------------------------------------------------------------------------------------
@@ -205,6 +215,8 @@ func _draw() -> void:
 		match _shown[cell]:
 			PlayState.WOVEN:
 				Drawings.woven(self, box, Drawings.INK)
+				# So that dark neighbours can still be counted.
+				draw_rect(box.grow(-1.5), Color(Drawings.PAPER, 0.3), false, 1.5)
 			PlayState.OUT:
 				Drawings.bare(self, box)
 				Drawings.cross(self, box, _state.marks[cell] == PlayState.OUT)
@@ -213,6 +225,12 @@ func _draw() -> void:
 	Drawings.grid(self, _board, p.n)
 	for axis in 2:
 		for i in p.n:
+			# Every other line has a band, to follow it from its numbers.
+			if i % 2 == 0:
+				draw_rect(band(axis, i), Color(Drawings.WARP, 0.4))
+			if _touched >= 0 and i == (_touched / p.n if axis == Patch.ROW else _touched % p.n):
+				# The finger's own row and column stand out.
+				draw_rect(_whole_line(axis, i), Color(Drawings.ACCENT, 0.22))
 			_draw_clue(axis, i)
 
 
@@ -230,16 +248,16 @@ func _draw_over() -> void:
 
 ## A frame around the whole line and its numbers: the hint says "this row".
 func _draw_lit_line() -> void:
-	var clue: PackedInt32Array = _state.patch.clues[lit_line.x][lit_line.y]
-	var numbers := maxi(1, clue.size()) * _cell * 0.62 + GAP
-	var at := _cell * lit_line.y
-	var box := Rect2(_board.position + Vector2(0, at), Vector2(_board.size.x, _cell))
-	box = box.grow_individual(numbers, 0, 0, 0)
-	if lit_line.x == Patch.COLUMN:
-		box = Rect2(_board.position + Vector2(at, 0), Vector2(_cell, _board.size.y))
-		box = box.grow_individual(0, numbers, 0, 0)
+	var box := _whole_line(lit_line.x, lit_line.y)
 	_over.draw_rect(box, Color(Drawings.ACCENT, 0.13))
 	_over.draw_rect(box, Drawings.ACCENT, false, 4.0)
+
+
+## From its numbers to the far edge.
+func _whole_line(axis: int, index: int) -> Rect2:
+	var line := band(axis, index)
+	line.size += Vector2(_board.size.x, 0) if axis == Patch.ROW else Vector2(0, _board.size.y)
+	return line
 
 
 func _draw_clue(axis: int, index: int) -> void:
@@ -251,13 +269,6 @@ func _draw_clue(axis: int, index: int) -> void:
 	var step := _cell * 0.62
 	var font_size := int(_cell * 0.56)
 	var along := _board.position + Vector2(_cell, _cell) * (index + 0.5)
-	# The finger's own row and column stand out.
-	if _touched >= 0 and index == (_touched / p.n if axis == Patch.ROW else _touched % p.n):
-		var length := step * numbers.size() + GAP
-		var strip := Rect2(_board.position.x - length, along.y - _cell / 2.0, length, _cell)
-		if axis == Patch.COLUMN:
-			strip = Rect2(along.x - _cell / 2.0, _board.position.y - length, _cell, length)
-		draw_rect(strip, Color(Drawings.ACCENT, 0.18))
 	for k in numbers.size():
 		var back := (numbers.size() - k - 0.5) * step + GAP * 0.6
 		var at := Vector2(_board.position.x - back, along.y)
