@@ -4,7 +4,7 @@ The build plan ends at a release candidate: the game complete, all checks passin
 (`tools/store.sh` → `build/store/`), the listings (`docs/store/`), the privacy policy text
 (`docs/privacy-policy.md`) and both builds. These steps need Juan's accounts or approval. In order:
 
-**Status (2026-12-24):** release candidate, waiting for Juan to play it on a phone. Nothing is
+**Status (2026-12-25):** release candidate, approved by Juan on a phone. Nothing is
 published and there is no GitHub repo yet.
 
 1. **Repo:** create `github.com/Churrinche-Games/telar` and push `main` (commits already use the
