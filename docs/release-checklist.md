@@ -4,8 +4,8 @@ The build plan ends at a release candidate: the game complete, all checks passin
 (`tools/store.sh` → `build/store/`), the listings (`docs/store/`), the privacy policy text
 (`docs/privacy-policy.md`) and both builds. These steps need Juan's accounts or approval. In order:
 
-**Status (2026-12-25):** release candidate, approved by Juan on a phone. Steps 1 and 2
-are done; no store has it yet.
+**Status (2026-12-26):** steps 1 to 4 are done. 0.1.0 is in Google Play's Publishing overview with everything
+filled in, straight to production; it hasn't been sent for review (Juan's yes).
 
 1. **Repo:** create `github.com/Churrinche-Games/telar` and push `main` (commits already use the
    noreply address). Check that the About screen's source link and the Feedback screen's issues link
