@@ -194,3 +194,19 @@ func test_in_the_lesson_a_hint_shows_the_step_on_screen() -> void:
 		page.tap(cell)
 	assert_false(page.is_hint_card_shown())
 	assert_string_contains(page.text(), "Columns have numbers too")
+
+
+func test_more_games_opens_the_sites_page() -> void:
+	var app := _app()
+	app.show_settings()
+	var opened: Array[String] = []
+	KitLinks.opener = func(url: String) -> void: opened.append(url)
+	_button(app.sheet(), "More games").pressed.emit()
+	KitLinks.opener = OS.shell_open
+	assert_eq(
+		opened,
+		(
+			["https://churrinche-games.github.io/mas-juegos/?game=telar&store=play&lang=en"]
+			as Array[String]
+		)
+	)
